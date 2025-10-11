@@ -37,9 +37,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     setLoading(true);
     try {
       const data = await dataService.getDatasets();
-      setDatasets(data);
+      setDatasets(Array.isArray(data) ? data : []);
     } catch (error) {
-      toast.error('Failed to fetch datasets');
+      console.error('Failed to fetch datasets:', error);
+      setDatasets([]);
+      // Don't show error toast if backend is not running
     } finally {
       setLoading(false);
     }
@@ -49,9 +51,11 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
     setLoading(true);
     try {
       const data = await dataService.getAccessRequests();
-      setAccessRequests(data);
+      setAccessRequests(Array.isArray(data) ? data : []);
     } catch (error) {
-      toast.error('Failed to fetch access requests');
+      console.error('Failed to fetch access requests:', error);
+      setAccessRequests([]);
+      // Don't show error toast if backend is not running
     } finally {
       setLoading(false);
     }

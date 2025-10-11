@@ -3,14 +3,9 @@ import { apiClient } from './apiClient';
 
 class AuthService {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
-    const formData = new FormData();
-    formData.append('username', credentials.email);
-    formData.append('password', credentials.password);
-
-    const response = await apiClient.post('/auth/login', formData, {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+    const response = await apiClient.post('/auth/login', {
+      email: credentials.email,
+      password: credentials.password,
     });
     return response.data;
   }

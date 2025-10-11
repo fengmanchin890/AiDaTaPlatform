@@ -8,7 +8,8 @@ class DataService {
     search?: string;
   }): Promise<Dataset[]> {
     const response = await apiClient.get('/datasets', { params });
-    return response.data;
+    // Backend returns { success: true, datasets: [...] }
+    return response.data.datasets || response.data || [];
   }
 
   async getDataset(id: string): Promise<Dataset> {
@@ -56,7 +57,8 @@ class DataService {
 
   async getAccessRequests(): Promise<AccessRequest[]> {
     const response = await apiClient.get('/access-requests');
-    return response.data;
+    // Backend returns { success: true, requests: [...] }
+    return response.data.requests || response.data || [];
   }
 
   async createAccessRequest(data: CreateAccessRequestData): Promise<AccessRequest> {

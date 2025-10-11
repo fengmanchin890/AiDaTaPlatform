@@ -78,15 +78,15 @@ const Datasets: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Datasets</h1>
-          <p className="text-gray-600">Discover and access AI datasets from across Taiwan</p>
+          <h1 className="text-2xl font-bold text-gray-900">資料集</h1>
+          <p className="text-gray-600">探索並存取來自台灣各地的 AI 資料集</p>
         </div>
         <Link
           to="/upload"
           className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center space-x-2"
         >
           <Database className="h-4 w-4" />
-          <span>Upload Dataset</span>
+          <span>上傳資料集</span>
         </Link>
       </div>
 
@@ -99,7 +99,7 @@ const Datasets: React.FC = () => {
             </div>
             <input
               type="text"
-              placeholder="Search datasets..."
+              placeholder="搜尋資料集..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -111,7 +111,7 @@ const Datasets: React.FC = () => {
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="">All Categories</option>
+            <option value="">所有類別</option>
             {categories.map(category => (
               <option key={category} value={category}>
                 {category.charAt(0).toUpperCase() + category.slice(1)}
@@ -124,7 +124,7 @@ const Datasets: React.FC = () => {
             onChange={(e) => setSelectedSensitivity(e.target.value)}
             className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="">All Sensitivity Levels</option>
+            <option value="">所有敏感度等級</option>
             {sensitivityLevels.map(level => (
               <option key={level} value={level}>
                 {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -134,7 +134,7 @@ const Datasets: React.FC = () => {
 
           <button className="flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200">
             <Filter className="h-4 w-4 mr-2" />
-            Advanced Filters
+            進階篩選
           </button>
         </div>
       </Card>
@@ -142,7 +142,7 @@ const Datasets: React.FC = () => {
       {/* Results Summary */}
       <div className="flex items-center justify-between">
         <p className="text-gray-600">
-          Showing {filteredDatasets.length} of {datasets.length} datasets
+          顯示 {filteredDatasets.length} 個資料集，共 {datasets.length} 個
         </p>
       </div>
 
@@ -163,17 +163,19 @@ const Datasets: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <Badge variant="primary">{dataset.category}</Badge>
-                <Badge 
-                  variant={
-                    dataset.sensitivity_level === 'public' ? 'success' :
-                    dataset.sensitivity_level === 'internal' ? 'info' :
-                    dataset.sensitivity_level === 'confidential' ? 'warning' : 'danger'
-                  }
-                >
-                  {dataset.sensitivity_level}
-                </Badge>
-                {dataset.tags.map(tag => (
+                <Badge variant="primary">{dataset.category || '未分类'}</Badge>
+                {dataset.sensitivity_level && (
+                  <Badge 
+                    variant={
+                      dataset.sensitivity_level === 'public' ? 'success' :
+                      dataset.sensitivity_level === 'internal' ? 'info' :
+                      dataset.sensitivity_level === 'confidential' ? 'warning' : 'danger'
+                    }
+                  >
+                    {dataset.sensitivity_level}
+                  </Badge>
+                )}
+                {(dataset.tags || []).map(tag => (
                   <Badge key={tag} variant="secondary" size="sm">
                     {tag}
                   </Badge>
@@ -183,19 +185,19 @@ const Datasets: React.FC = () => {
               <div className="grid grid-cols-2 gap-4 text-sm text-gray-500">
                 <div className="flex items-center">
                   <Database className="h-4 w-4 mr-1" />
-                  {formatFileSize(dataset.size_bytes)}
+                  {dataset.size || dataset.size_bytes ? formatFileSize(dataset.size_bytes || 0) : '未知大小'}
                 </div>
                 <div className="flex items-center">
                   <Download className="h-4 w-4 mr-1" />
-                  {dataset.download_count} downloads
+                  {dataset.download_count || dataset.downloadCount || 0} 次下載
                 </div>
                 <div className="flex items-center">
                   <User className="h-4 w-4 mr-1" />
-                  {dataset.created_by_name}
+                  {dataset.created_by_name || dataset.provider || '未知'}
                 </div>
                 <div className="flex items-center">
                   <Calendar className="h-4 w-4 mr-1" />
-                  {formatDate(dataset.created_at)}
+                  {dataset.created_at ? formatDate(dataset.created_at) : (dataset.lastUpdated || '未知')}
                 </div>
               </div>
 
@@ -205,13 +207,13 @@ const Datasets: React.FC = () => {
                   className="text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center"
                 >
                   <Eye className="h-4 w-4 mr-1" />
-                  View Details
+                  查看詳情
                 </Link>
                 
-                {dataset.access_control.public && (
+                {(dataset.access_control?.public || dataset.privacy === 'public') && (
                   <button className="text-emerald-600 hover:text-emerald-700 font-medium text-sm flex items-center">
                     <Download className="h-4 w-4 mr-1" />
-                    Download
+                    下載
                   </button>
                 )}
               </div>
@@ -224,8 +226,8 @@ const Datasets: React.FC = () => {
         <Card>
           <div className="text-center py-12">
             <Database className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No datasets found</h3>
-            <p className="text-gray-500">Try adjusting your search or filter criteria</p>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">未找到資料集</h3>
+            <p className="text-gray-500">請嘗試調整您的搜尋或篩選條件</p>
           </div>
         </Card>
       )}

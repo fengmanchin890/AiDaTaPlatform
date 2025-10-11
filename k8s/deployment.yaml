@@ -1,0 +1,202 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tairesilient-ai-backend
+  namespace: tairesilient-ai
+  labels:
+    app: tairesilient-ai-backend
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tairesilient-ai-backend
+  template:
+    metadata:
+      labels:
+        app: tairesilient-ai-backend
+        version: v1.0.0
+    spec:
+      containers:
+      - name: backend
+        image: tairesilient/ai-backend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "8000"
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: mongodb-uri
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: redis-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: jwt-secret
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: openai-api-key
+        - name: CWB_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: cwb-api-key
+        - name: PTX_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: tairesilient-secrets
+              key: ptx-api-key
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tairesilient-ai-backend-service
+  namespace: tairesilient-ai
+spec:
+  selector:
+    app: tairesilient-ai-backend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8000
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tairesilient-ai-frontend
+  namespace: tairesilient-ai
+  labels:
+    app: tairesilient-ai-frontend
+    version: v1.0.0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tairesilient-ai-frontend
+  template:
+    metadata:
+      labels:
+        app: tairesilient-ai-frontend
+        version: v1.0.0
+    spec:
+      containers:
+      - name: frontend
+        image: tairesilient/ai-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: REACT_APP_API_URL
+          value: "http://tairesilient-ai-backend-service"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tairesilient-ai-frontend-service
+  namespace: tairesilient-ai
+spec:
+  selector:
+    app: tairesilient-ai-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: ClusterIP
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tairesilient-ai-ingress
+  namespace: tairesilient-ai
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  tls:
+  - hosts:
+    - api.tairesilient-ai.com
+    - app.tairesilient-ai.com
+    secretName: tairesilient-ai-tls
+  rules:
+  - host: api.tairesilient-ai.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: tairesilient-ai-backend-service
+            port:
+              number: 80
+  - host: app.tairesilient-ai.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: tairesilient-ai-frontend-service
+            port:
+              number: 80

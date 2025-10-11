@@ -9,17 +9,21 @@ import {
   Users,
   Settings,
   Activity,
+  Truck,
+  Brain,
 } from 'lucide-react';
 
 const Sidebar: React.FC = () => {
   const { user } = useAuth();
 
   const navigationItems = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Datasets', href: '/datasets', icon: Database },
-    { name: 'Upload Data', href: '/upload', icon: Upload },
-    { name: 'Access Requests', href: '/access-requests', icon: Shield },
-    ...(user?.role === 'admin' ? [{ name: 'Users', href: '/users', icon: Users }] : []),
+    { name: '總覽儀表板', href: '/', icon: LayoutDashboard },
+    { name: '供應鏈監控', href: '/supply-chain', icon: Truck },
+    { name: 'AI 應急規劃', href: '/contingency', icon: Brain },
+    { name: '資料集管理', href: '/datasets', icon: Database },
+    { name: '上傳資料', href: '/upload', icon: Upload },
+    { name: '存取請求', href: '/access-requests', icon: Shield },
+    ...(user?.role === 'admin' ? [{ name: '使用者管理', href: '/users', icon: Users }] : []),
   ];
 
   return (
@@ -27,7 +31,7 @@ const Sidebar: React.FC = () => {
       <div className="flex items-center justify-center h-16 px-4 bg-gradient-to-r from-blue-600 to-blue-700">
         <div className="flex items-center space-x-2">
           <Activity className="h-8 w-8 text-white" />
-          <span className="text-xl font-bold text-white">Taiwan AI</span>
+          <span className="text-xl font-bold text-white">TaiResilient AI</span>
         </div>
       </div>
 
@@ -62,7 +66,7 @@ const Sidebar: React.FC = () => {
           }
         >
           <Settings className="mr-3 h-5 w-5" />
-          Profile
+          個人設定
         </NavLink>
       </div>
     </div>

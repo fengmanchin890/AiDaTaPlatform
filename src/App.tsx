@@ -4,6 +4,8 @@ import { AuthProvider } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
 import Layout from './components/Layout/Layout';
 import Dashboard from './pages/Dashboard';
+import SupplyChainDashboard from './pages/SupplyChainDashboard';
+import ContingencyPlanning from './pages/ContingencyPlanning';
 import Datasets from './pages/Datasets';
 import DatasetDetail from './pages/DatasetDetail';
 import Upload from './pages/Upload';
@@ -27,6 +29,8 @@ function App() {
                   <Layout>
                     <Routes>
                       <Route path="/" element={<Dashboard />} />
+                      <Route path="/supply-chain" element={<SupplyChainDashboard />} />
+                      <Route path="/contingency" element={<ContingencyPlanning />} />
                       <Route path="/datasets" element={<Datasets />} />
                       <Route path="/datasets/:id" element={<DatasetDetail />} />
                       <Route path="/upload" element={<Upload />} />

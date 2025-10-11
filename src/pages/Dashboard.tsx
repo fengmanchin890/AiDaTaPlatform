@@ -6,7 +6,6 @@ import Badge from '../components/Common/Badge';
 import LoadingSpinner from '../components/Common/LoadingSpinner';
 import {
   Database,
-  Users,
   Shield,
   TrendingUp,
   Download,
@@ -32,22 +31,22 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     setStats({
-      totalDatasets: datasets.length,
-      pendingRequests: accessRequests.filter(req => req.status === 'pending').length,
-      approvedRequests: accessRequests.filter(req => req.status === 'approved').length,
-      totalDownloads: datasets.reduce((sum, dataset) => sum + dataset.download_count, 0),
+      totalDatasets: Array.isArray(datasets) ? datasets.length : 0,
+      pendingRequests: Array.isArray(accessRequests) ? accessRequests.filter(req => req.status === 'pending').length : 0,
+      approvedRequests: Array.isArray(accessRequests) ? accessRequests.filter(req => req.status === 'approved').length : 0,
+      totalDownloads: Array.isArray(datasets) ? datasets.reduce((sum, dataset) => sum + (dataset.download_count || 0), 0) : 0,
     });
   }, [datasets, accessRequests]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return '早安';
+    if (hour < 17) return '午安';
+    return '晚安';
   };
 
-  const recentDatasets = datasets.slice(0, 5);
-  const recentRequests = accessRequests.slice(0, 5);
+  const recentDatasets = Array.isArray(datasets) ? datasets.slice(0, 5) : [];
+  const recentRequests = Array.isArray(accessRequests) ? accessRequests.slice(0, 5) : [];
 
   if (loading) {
     return (
@@ -65,7 +64,7 @@ const Dashboard: React.FC = () => {
           {getGreeting()}, {user?.name}!
         </h1>
         <p className="mt-2 text-blue-100">
-          Welcome to the Taiwan AI Data Platform. Here's what's happening with your data today.
+          歡迎使用台灣 AI 資料平台。以下是您今天的資料動態。
         </p>
       </div>
 
@@ -77,7 +76,7 @@ const Dashboard: React.FC = () => {
               <Database className="h-8 w-8 text-blue-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Datasets</p>
+              <p className="text-sm font-medium text-gray-600">總資料集數</p>
               <p className="text-2xl font-bold text-gray-900">{stats.totalDatasets}</p>
             </div>
           </div>
@@ -89,7 +88,7 @@ const Dashboard: React.FC = () => {
               <Clock className="h-8 w-8 text-amber-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Pending Requests</p>
+              <p className="text-sm font-medium text-gray-600">待審核請求</p>
               <p className="text-2xl font-bold text-gray-900">{stats.pendingRequests}</p>
             </div>
           </div>
@@ -101,7 +100,7 @@ const Dashboard: React.FC = () => {
               <CheckCircle className="h-8 w-8 text-emerald-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Approved Requests</p>
+              <p className="text-sm font-medium text-gray-600">已核准請求</p>
               <p className="text-2xl font-bold text-gray-900">{stats.approvedRequests}</p>
             </div>
           </div>
@@ -113,7 +112,7 @@ const Dashboard: React.FC = () => {
               <Download className="h-8 w-8 text-purple-500" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Downloads</p>
+              <p className="text-sm font-medium text-gray-600">總下載次數</p>
               <p className="text-2xl font-bold text-gray-900">{stats.totalDownloads}</p>
             </div>
           </div>
@@ -125,7 +124,7 @@ const Dashboard: React.FC = () => {
         {/* Recent Datasets */}
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Datasets</h3>
+            <h3 className="text-lg font-semibold text-gray-900">最近的資料集</h3>
             <Database className="h-5 w-5 text-gray-400" />
           </div>
           <div className="space-y-4">
@@ -150,7 +149,7 @@ const Dashboard: React.FC = () => {
                 </div>
               ))
             ) : (
-              <p className="text-gray-500 text-center py-8">No datasets found</p>
+              <p className="text-gray-500 text-center py-8">未找到資料集</p>
             )}
           </div>
         </Card>
@@ -158,7 +157,7 @@ const Dashboard: React.FC = () => {
         {/* Recent Access Requests */}
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Access Requests</h3>
+            <h3 className="text-lg font-semibold text-gray-900">最近的存取請求</h3>
             <Shield className="h-5 w-5 text-gray-400" />
           </div>
           <div className="space-y-4">
@@ -180,7 +179,7 @@ const Dashboard: React.FC = () => {
                 </div>
               ))
             ) : (
-              <p className="text-gray-500 text-center py-8">No access requests found</p>
+              <p className="text-gray-500 text-center py-8">未找到存取請求</p>
             )}
           </div>
         </Card>
@@ -188,26 +187,26 @@ const Dashboard: React.FC = () => {
 
       {/* Quick Actions */}
       <Card>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">快速操作</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <button className="flex flex-col items-center p-4 text-center border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
             <Upload className="h-8 w-8 text-blue-500 mb-2" />
-            <span className="text-sm font-medium text-gray-900">Upload Dataset</span>
+            <span className="text-sm font-medium text-gray-900">上傳資料集</span>
           </button>
           
           <button className="flex flex-col items-center p-4 text-center border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
             <Database className="h-8 w-8 text-emerald-500 mb-2" />
-            <span className="text-sm font-medium text-gray-900">Browse Data</span>
+            <span className="text-sm font-medium text-gray-900">瀏覽資料</span>
           </button>
           
           <button className="flex flex-col items-center p-4 text-center border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
             <Shield className="h-8 w-8 text-amber-500 mb-2" />
-            <span className="text-sm font-medium text-gray-900">Manage Access</span>
+            <span className="text-sm font-medium text-gray-900">管理存取權限</span>
           </button>
           
           <button className="flex flex-col items-center p-4 text-center border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
             <TrendingUp className="h-8 w-8 text-purple-500 mb-2" />
-            <span className="text-sm font-medium text-gray-900">View Analytics</span>
+            <span className="text-sm font-medium text-gray-900">查看分析</span>
           </button>
         </div>
       </Card>

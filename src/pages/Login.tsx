@@ -62,10 +62,10 @@ const Login: React.FC = () => {
             </div>
           </div>
           <h2 className="mt-6 text-3xl font-bold text-gray-900">
-            Taiwan AI Data Platform
+            台灣 AI 資料平台
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            {isLogin ? 'Sign in to your account' : 'Create your account to get started'}
+            {isLogin ? '登入您的帳戶' : '建立您的帳戶以開始使用'}
           </p>
         </div>
 
@@ -73,7 +73,7 @@ const Login: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                Email address
+                電子郵件地址
               </label>
               <input
                 id="email"
@@ -83,7 +83,7 @@ const Login: React.FC = () => {
                 value={formData.email}
                 onChange={handleChange}
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter your email"
+                placeholder="請輸入您的電子郵件"
               />
             </div>
 
@@ -91,7 +91,7 @@ const Login: React.FC = () => {
               <>
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                    Full Name
+                    姓名
                   </label>
                   <input
                     id="name"
@@ -101,13 +101,13 @@ const Login: React.FC = () => {
                     value={formData.name}
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Enter your full name"
+                    placeholder="請輸入您的姓名"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="organization" className="block text-sm font-medium text-gray-700">
-                    Organization
+                    組織機構
                   </label>
                   <input
                     id="organization"
@@ -117,13 +117,13 @@ const Login: React.FC = () => {
                     value={formData.organization}
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Enter your organization"
+                    placeholder="請輸入您的組織機構"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-                    Role
+                    角色
                   </label>
                   <select
                     id="role"
@@ -132,8 +132,8 @@ const Login: React.FC = () => {
                     onChange={handleChange}
                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="researcher">Researcher</option>
-                    <option value="data_provider">Data Provider</option>
+                    <option value="researcher">研究人員</option>
+                    <option value="data_provider">資料提供者</option>
                   </select>
                 </div>
               </>
@@ -141,7 +141,7 @@ const Login: React.FC = () => {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                Password
+                密碼
               </label>
               <div className="mt-1 relative">
                 <input
@@ -152,7 +152,7 @@ const Login: React.FC = () => {
                   value={formData.password}
                   onChange={handleChange}
                   className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter your password"
+                  placeholder="請輸入您的密碼"
                 />
                 <button
                   type="button"
@@ -177,7 +177,7 @@ const Login: React.FC = () => {
                 {isSubmitting ? (
                   <LoadingSpinner size="sm" />
                 ) : (
-                  isLogin ? 'Sign in' : 'Create account'
+                  isLogin ? '登入' : '建立帳戶'
                 )}
               </button>
             </div>
@@ -189,8 +189,8 @@ const Login: React.FC = () => {
                 className="text-sm text-blue-600 hover:text-blue-500 transition-colors duration-200"
               >
                 {isLogin 
-                  ? "Don't have an account? Sign up" 
-                  : 'Already have an account? Sign in'
+                  ? "還沒有帳戶？立即註冊" 
+                  : '已經有帳戶？立即登入'
                 }
               </button>
             </div>

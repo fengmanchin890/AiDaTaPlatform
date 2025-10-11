@@ -23,3 +23,26 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Backend specific
+backend/logs/
+backend/reports/
+backend/.env
+backend/.env.*
+
+# Report files
+*.pdf
+*.xlsx
+*.csv
+
+# Environment variables
+.env.local
+.env.production
+.env.development
+
+# Database
+*.db
+*.sqlite
+
+# Redis dump
+dump.rdb

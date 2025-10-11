@@ -96,13 +96,13 @@ const AccessRequests: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Access Requests</h1>
-          <p className="text-gray-600">Manage dataset access requests from researchers and organizations</p>
+          <h1 className="text-2xl font-bold text-gray-900">存取請求</h1>
+          <p className="text-gray-600">管理來自研究人員和組織的資料集存取請求</p>
         </div>
         <div className="flex items-center space-x-2">
           {getStatusIcon('pending')}
           <span className="text-sm text-gray-600">
-            {counts.pending} pending request{counts.pending !== 1 ? 's' : ''}
+            {counts.pending} 個待審核請求
           </span>
         </div>
       </div>
@@ -120,7 +120,7 @@ const AccessRequests: React.FC = () => {
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
-              {status.charAt(0).toUpperCase() + status.slice(1)} ({counts[status]})
+              {status === 'all' ? '全部' : status === 'pending' ? '待審核' : status === 'approved' ? '已核准' : '已拒絕'} ({counts[status]})
             </button>
           ))}
         </div>
@@ -161,7 +161,7 @@ const AccessRequests: React.FC = () => {
                     
                     <div className="flex items-center text-sm text-gray-600">
                       <Calendar className="h-4 w-4 mr-2" />
-                      <span>Requested on {formatDate(request.requested_at)}</span>
+                      <span>請求日期 {formatDate(request.requested_at)}</span>
                     </div>
                   </div>
 
@@ -169,7 +169,7 @@ const AccessRequests: React.FC = () => {
                     <div className="flex items-start">
                       <FileText className="h-4 w-4 mr-2 mt-1 text-gray-400 flex-shrink-0" />
                       <div>
-                        <p className="text-sm font-medium text-gray-700">Purpose:</p>
+                        <p className="text-sm font-medium text-gray-700">用途：</p>
                         <p className="text-sm text-gray-600 mt-1">{request.purpose}</p>
                       </div>
                     </div>
@@ -177,7 +177,7 @@ const AccessRequests: React.FC = () => {
 
                   {request.reason && (
                     <div className="mb-4 p-3 bg-red-50 rounded-lg">
-                      <p className="text-sm font-medium text-red-800">Rejection Reason:</p>
+                      <p className="text-sm font-medium text-red-800">拒絕原因：</p>
                       <p className="text-sm text-red-700 mt-1">{request.reason}</p>
                     </div>
                   )}
@@ -196,7 +196,7 @@ const AccessRequests: React.FC = () => {
                       ) : (
                         <>
                           <Check className="h-4 w-4 mr-1" />
-                          Approve
+                          核准
                         </>
                       )}
                     </button>
@@ -207,7 +207,7 @@ const AccessRequests: React.FC = () => {
                       className="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center"
                     >
                       <X className="h-4 w-4 mr-1" />
-                      Reject
+                      拒絕
                     </button>
                   </div>
                 )}
@@ -227,12 +227,12 @@ const AccessRequests: React.FC = () => {
             <div className="text-center py-12">
               <Shield className="h-16 w-16 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                No {filter === 'all' ? '' : filter} access requests
+                沒有{filter === 'all' ? '' : filter === 'pending' ? '待審核' : filter === 'approved' ? '已核准' : '已拒絕'}的存取請求
               </h3>
               <p className="text-gray-500">
                 {filter === 'pending' 
-                  ? 'All requests have been processed'
-                  : `No ${filter === 'all' ? '' : filter} requests found`
+                  ? '所有請求都已處理完畢'
+                  : `未找到${filter === 'all' ? '' : filter === 'pending' ? '待審核' : filter === 'approved' ? '已核准' : '已拒絕'}的請求`
                 }
               </p>
             </div>
@@ -244,18 +244,18 @@ const AccessRequests: React.FC = () => {
       {selectedRequest && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Reject Access Request</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">拒絕存取請求</h3>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Reason for Rejection *
+                  拒絕原因 *
                 </label>
                 <textarea
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   rows={4}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Please provide a reason for rejecting this request..."
+                  placeholder="請提供拒絕此請求的原因..."
                 />
               </div>
               <div className="flex space-x-3">
@@ -266,14 +266,14 @@ const AccessRequests: React.FC = () => {
                   }}
                   className="flex-1 py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
                 >
-                  Cancel
+                  取消
                 </button>
                 <button
                   onClick={() => selectedRequest && handleReject(selectedRequest)}
                   disabled={!rejectReason.trim() || isProcessing}
                   className="flex-1 py-2 px-4 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center justify-center"
                 >
-                  {isProcessing ? <LoadingSpinner size="sm" /> : 'Reject Request'}
+                  {isProcessing ? <LoadingSpinner size="sm" /> : '拒絕請求'}
                 </button>
               </div>
             </div>
